@@ -1,78 +1,75 @@
-
 <!DOCTYPE html>
 <html lang="az">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Restocraft | Menu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RestoCraft | QR Menu</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#111;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:35px 15px;background:#191919;border-bottom:2px solid #d71920}
-h1{font-size:34px;margin:0;letter-spacing:2px}
-h1 span{color:#e31b23}
+header{background:#1b1b1b;padding:25px 15px;text-align:center;border-bottom:2px solid #e32636}
+header h1{color:#e32636;font-size:32px;margin:0}
 header p{color:#aaa}
-.container{max-width:1100px;margin:auto;padding:20px}
-.categories{display:flex;gap:9px;overflow-x:auto;padding:15px 0}
-.categories button{border:0;border-radius:25px;padding:11px 18px;background:#292929;color:white;white-space:nowrap}
-.categories button.active{background:#d71920}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.card{background:#202020;border-radius:14px;overflow:hidden;border:1px solid #333}
-.card img{width:100%;height:175px;object-fit:cover;display:block}
-.info{padding:15px}
-.info h3{margin:0 0 9px}
-.info p{color:#aaa;font-size:14px;min-height:34px}
-.price{color:#ff454b;font-size:19px;font-weight:bold}
-footer{text-align:center;color:#777;padding:30px}
+nav{display:flex;gap:10px;overflow-x:auto;padding:15px}
+nav button{background:#252525;color:white;border:1px solid #e32636;padding:12px 18px;border-radius:25px;white-space:nowrap}
+nav button.active{background:#e32636}
+h2{padding:0 15px;color:#e32636}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:15px}
+.product{background:#202020;border-radius:12px;overflow:hidden}
+.product img{width:100%;height:130px;object-fit:cover}
+.info{padding:12px}
+.info h3{margin:0 0 8px;font-size:16px}
+.info p{color:#aaa;font-size:12px}
+.price{color:#ff4655;font-weight:bold}
+footer{text-align:center;padding:25px;color:#888}
+@media(min-width:700px){.products{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
 <header>
-<h1>RESTO<span>CRAFT</span></h1>
-<p>Dadlı seçimlərin ünvanı</p>
+<h1>RESTOCRAFT</h1>
+<p>Delicious Moments, Every Day</p>
 </header>
-<main class="container">
-<h2>Menyumuz</h2>
-<div class="categories" id="categories"></div>
-<div class="grid" id="products"></div>
-</main>
-<footer>RESTOCRAFT · QR MENU</footer>
+<nav id="nav">
+<button class="active" onclick="show('Burgerlər',this)">Burgerlər</button>
+<button onclick="show('Pizzalar',this)">Pizzalar</button>
+<button onclick="show('Fast Food',this)">Fast Food</button>
+<button onclick="show('İçkilər',this)">İçkilər</button>
+</nav>
+<h2 id="heading">Burgerlər</h2>
+<div class="products" id="products"></div>
+<footer>© 2026 RestoCraft | QR Menu</footer>
 <script>
-const products=[
-["Marqarita Pizza","Pizza",12,"Pomidor sousu, mozzarella və reyhan.","https://images.unsplash.com/photo-1579751626657-72bc17010498?w=700"],
-["Pepperoni Pizza","Pizza",15,"Mozzarella və pepperoni dilimləri.","https://images.unsplash.com/photo-1628840042765-356cda07504e?w=700"],
-["Dörd Pendirli Pizza","Pizza",16,"Dörd növ pendirlə hazırlanmış pizza.","https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=700"],
-["Klassik Burger","Burger",9.5,"Mal əti, kahı, pomidor və xüsusi sous.","https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700"],
-["Cheeseburger","Burger",11,"Mal əti kotleti və çedar pendiri.","https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=700"],
-["Toyuq Burger","Burger",10,"Xırtıldayan toyuq filesi və kahı.","https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=700"],
-["Sezar Salatı","Salat",8,"Toyuq filesi, kahı və Sezar sousu.","https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700"],
-["Yunan Salatı","Salat",7.5,"Xiyar, pomidor, zeytun və feta pendiri.","https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=700"],
-["Avokado Salatı","Salat",9,"Avokado, təzə göyərti və pomidor.","https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700"],
-["Limonad","İçkilər",4,"Limon və nanə ilə alkoqolsuz limonad.","https://images.unsplash.com/photo-1513558161293-cbedbba49cc7?w=700"],
-["Meyvə Kokteyli","İçkilər",5,"Müxtəlif meyvələrdən alkoqolsuz içki.","https://images.unsplash.com/photo-1544145945-f90425340c7e?w=700"],
-["Portağal Şirəsi","İçkilər",4.5,"Təzə sıxılmış portağal şirəsi.","https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=700"],
-["Şokoladlı Tort","Desert",6,"Şokolad dadlı yumşaq tort.","https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700"],
-["Cheesecake","Desert",6.5,"Kremli pendirli desert.","https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=700"],
-["Dondurma","Desert",4,"Vanilli dondurma və şokolad əlavəsi.","https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=700"]
-];
-let selected="Hamısı";
-const categories=["Hamısı","Pizza","Burger","Salat","İçkilər","Desert"];
-function render(){
-document.getElementById("categories").innerHTML=categories.map(c=>
-`<button class="${selected===c?'active':''}" onclick="selected='${c}';render()">${c}</button>`
-).join("");
-document.getElementById("products").innerHTML=products.filter(p=>selected==="Hamısı"||p[1]===selected).map(p=>
-`<article class="card">
-<img src="${p[4]}" alt="${p[0]}" loading="lazy">
-<div class="info">
-<h3>${p[0]}</h3>
-<p>${p[3]}</p>
-<div class="price">${p[2].toFixed(2)} AZN</div>
-</div>
-</article>`
-).join("");
+const data={
+'Burgerlər':[
+['Classic Burger','5.90','https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600'],
+['Cheese Burger','6.90','https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=600'],
+['Double Burger','8.90','https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=600']],
+'Pizzalar':[
+['Margherita','9.90','https://images.unsplash.com/photo-1579751626657-72bc17010498?w=600'],
+['Pepperoni','12.90','https://images.unsplash.com/photo-1628840042765-356cda07504e?w=600'],
+['Mix Pizza','13.90','https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600']],
+'Fast Food':[
+['French Fries','3.50','https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600'],
+['Chicken Wings','7.90','https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=600'],
+['Nuggets','5.90','https://images.unsplash.com/photo-1562967914-608f82629710?w=600']],
+'İçkilər':[
+['Coca-Cola','2.00','https://images.unsplash.com/photo-1554866585-cd94860890b7?w=600'],
+['Limonad','2.50','https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?w=600'],
+['Orange Juice','3.00','https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600']]
+};
+function show(category,button){
+document.getElementById('heading').textContent=category;
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+button.classList.add('active');
+document.getElementById('products').innerHTML=data[category].map(p=>`
+<div class="product">
+<img src="${p[2]}" alt="${p[0]}" loading="lazy">
+<div class="info"><h3>${p[0]}</h3>
+<p>RestoCraft xüsusi təklifi</p>
+<div class="price">${p[1]} AZN</div></div></div>`).join('');
 }
-render();
+show('Burgerlər',document.querySelector('nav button'));
 </script>
 </body>
 </html>
