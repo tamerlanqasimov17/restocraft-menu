@@ -196,24 +196,16 @@ const data = {
 'İçkilər':[
 ['Coca-Cola','2.00','https://images.unsplash.com/photo-1554866585-cd94860890b7?w=600','Soyuq Coca-Cola'],
 ['Limonad','2.50','https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?w=600','Təravətli limonad'],
-['Orange Juice','3.00','https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600','Təbii portağal şirəsi']
+['Orange Juice','3.00','https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600','Portağal şirəsi']
 ]
 };
 
 let activeCategory = 'Burgerlər';
 
-function show(category,button){
- activeCategory = category;
+function renderProducts(category){
+ const list = data[category] || [];
 
  document.getElementById('heading').textContent = category;
-
- document.querySelectorAll('nav button').forEach(b=>{
-  b.classList.remove('active');
- });
-
- if(button) button.classList.add('active');
-
- const list = data[category] || [];
 
  document.getElementById('products').innerHTML =
  list.map(p=>`
@@ -227,6 +219,18 @@ function show(category,button){
    </div>
   </div>
  `).join('');
+}
+
+function show(category,button){
+ activeCategory = category;
+
+ document.querySelectorAll('nav button').forEach(b=>{
+  b.classList.remove('active');
+ });
+
+ if(button) button.classList.add('active');
+
+ renderProducts(category);
 }
 
 async function loadSupabaseProducts(){
@@ -259,15 +263,20 @@ async function loadSupabaseProducts(){
     p.description || 'RestoCraft xüsusi təklifi'
    ]);
 
-  if(adminProducts.length > 0){
-   data[category] = adminProducts;
-  }
+  // Köhnə məhsulları saxla, admin məhsullarını əlavə et.
+  const existingNames = new Set(
+   data[category].map(p=>p[0].toLowerCase())
+  );
+
+  adminProducts.forEach(product=>{
+   if(!existingNames.has(product[0].toLowerCase())){
+    data[category].push(product);
+    existingNames.add(product[0].toLowerCase());
+   }
+  });
  });
 
- const activeButton = [...document.querySelectorAll('nav button')]
-  .find(b=>b.textContent.trim() === activeCategory);
-
- show(activeCategory,activeButton);
+ renderProducts(activeCategory);
 }
 
 show('Burgerlər',document.querySelector('nav button'));
