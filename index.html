@@ -1,1 +1,78 @@
 
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restocraft | Menu</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:35px 15px;background:#191919;border-bottom:2px solid #d71920}
+h1{font-size:34px;margin:0;letter-spacing:2px}
+h1 span{color:#e31b23}
+header p{color:#aaa}
+.container{max-width:1100px;margin:auto;padding:20px}
+.categories{display:flex;gap:9px;overflow-x:auto;padding:15px 0}
+.categories button{border:0;border-radius:25px;padding:11px 18px;background:#292929;color:white;white-space:nowrap}
+.categories button.active{background:#d71920}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:#202020;border-radius:14px;overflow:hidden;border:1px solid #333}
+.card img{width:100%;height:175px;object-fit:cover;display:block}
+.info{padding:15px}
+.info h3{margin:0 0 9px}
+.info p{color:#aaa;font-size:14px;min-height:34px}
+.price{color:#ff454b;font-size:19px;font-weight:bold}
+footer{text-align:center;color:#777;padding:30px}
+</style>
+</head>
+<body>
+<header>
+<h1>RESTO<span>CRAFT</span></h1>
+<p>Dadlı seçimlərin ünvanı</p>
+</header>
+<main class="container">
+<h2>Menyumuz</h2>
+<div class="categories" id="categories"></div>
+<div class="grid" id="products"></div>
+</main>
+<footer>RESTOCRAFT · QR MENU</footer>
+<script>
+const products=[
+["Marqarita Pizza","Pizza",12,"Pomidor sousu, mozzarella və reyhan.","https://images.unsplash.com/photo-1579751626657-72bc17010498?w=700"],
+["Pepperoni Pizza","Pizza",15,"Mozzarella və pepperoni dilimləri.","https://images.unsplash.com/photo-1628840042765-356cda07504e?w=700"],
+["Dörd Pendirli Pizza","Pizza",16,"Dörd növ pendirlə hazırlanmış pizza.","https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=700"],
+["Klassik Burger","Burger",9.5,"Mal əti, kahı, pomidor və xüsusi sous.","https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700"],
+["Cheeseburger","Burger",11,"Mal əti kotleti və çedar pendiri.","https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=700"],
+["Toyuq Burger","Burger",10,"Xırtıldayan toyuq filesi və kahı.","https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=700"],
+["Sezar Salatı","Salat",8,"Toyuq filesi, kahı və Sezar sousu.","https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700"],
+["Yunan Salatı","Salat",7.5,"Xiyar, pomidor, zeytun və feta pendiri.","https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=700"],
+["Avokado Salatı","Salat",9,"Avokado, təzə göyərti və pomidor.","https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700"],
+["Limonad","İçkilər",4,"Limon və nanə ilə alkoqolsuz limonad.","https://images.unsplash.com/photo-1513558161293-cbedbba49cc7?w=700"],
+["Meyvə Kokteyli","İçkilər",5,"Müxtəlif meyvələrdən alkoqolsuz içki.","https://images.unsplash.com/photo-1544145945-f90425340c7e?w=700"],
+["Portağal Şirəsi","İçkilər",4.5,"Təzə sıxılmış portağal şirəsi.","https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=700"],
+["Şokoladlı Tort","Desert",6,"Şokolad dadlı yumşaq tort.","https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700"],
+["Cheesecake","Desert",6.5,"Kremli pendirli desert.","https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=700"],
+["Dondurma","Desert",4,"Vanilli dondurma və şokolad əlavəsi.","https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=700"]
+];
+let selected="Hamısı";
+const categories=["Hamısı","Pizza","Burger","Salat","İçkilər","Desert"];
+function render(){
+document.getElementById("categories").innerHTML=categories.map(c=>
+`<button class="${selected===c?'active':''}" onclick="selected='${c}';render()">${c}</button>`
+).join("");
+document.getElementById("products").innerHTML=products.filter(p=>selected==="Hamısı"||p[1]===selected).map(p=>
+`<article class="card">
+<img src="${p[4]}" alt="${p[0]}" loading="lazy">
+<div class="info">
+<h3>${p[0]}</h3>
+<p>${p[3]}</p>
+<div class="price">${p[2].toFixed(2)} AZN</div>
+</div>
+</article>`
+).join("");
+}
+render();
+</script>
+</body>
+</html>
