@@ -63,6 +63,81 @@ footer a{color:white;text-decoration:none}
 </style>
 </head>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://hgttplfeuuiuybsrouzd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_CUNE3uN5a4NjqUPNASXaiQ_cJo_rWA_";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function loadSupabaseProducts() {
+  const { data, error } = await db
+    .from("products")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Məhsullar yüklənmədi:", error.message);
+    return;
+  }
+
+  if (!data.length) return;
+
+  const categories = {
+    "Burgerlər": "burgers",
+    "Pizzalar": "pizzas",
+    "Fast Food": "fastfood",
+    "İçkilər": "drinks"
+  };
+
+  const groups = {};
+
+  data.forEach(product => {
+    const key = categories[product.category];
+    if (!key) return;
+    if (!groups[key]) groups[key] = [];
+
+    groups[key].push(product);
+  });
+
+  Object.entries(groups).forEach(([key, products]) => {
+    const section = document.getElementById(key);
+    if (!section) return;
+
+    const container =
+      section.querySelector(".products") ||
+      section.querySelector(".menu-items") ||
+      section;
+
+    const heading = container.querySelector("h2");
+    container.innerHTML = "";
+    if (heading) container.appendChild(heading);
+
+    products.forEach(product => {
+      const card = document.createElement("div");
+      card.className = "product-card";
+
+      const img = document.createElement("img");
+      img.src = product.image_url || "";
+      img.alt = product.name;
+
+      const name = document.createElement("h3");
+      name.textContent = product.name;
+
+      const description = document.createElement("p");
+      description.textContent = product.description || "";
+
+      const price = document.createElement("strong");
+      price.textContent = Number(product.price).toFixed(2) + " AZN";
+
+      card.append(img, name, description, price);
+      container.appendChild(card);
+    });
+  });
+}
+
+loadSupabaseProducts();
+</script>
+
 <body>
 
 <header>
