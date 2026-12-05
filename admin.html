@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RestoCraft | Admin Panel</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
@@ -13,16 +14,32 @@ header{background:#1a1a1a;padding:22px;text-align:center;border-bottom:2px solid
 h1{color:#e32636;margin:0}
 .container{max-width:950px;margin:30px auto;padding:15px}
 .card{background:#1c1c1c;padding:22px;border-radius:12px;margin-bottom:20px}
-input,select,textarea{width:100%;padding:13px;margin:8px 0;background:#292929;color:white;border:1px solid #444;border-radius:7px}
-button{padding:12px 18px;background:#e32636;color:white;border:0;border-radius:7px;cursor:pointer;font-weight:bold;margin:5px 0}
+input,select,textarea{
+ width:100%;padding:13px;margin:8px 0;
+ background:#292929;color:white;border:1px solid #444;border-radius:7px
+}
+button{
+ padding:12px 18px;background:#e32636;color:white;
+ border:0;border-radius:7px;cursor:pointer;font-weight:bold;margin:5px 3px
+}
 button:hover{background:#b71928}
+.secondary{background:#444}
+.secondary:hover{background:#555}
+.delete{background:#8b1722}
 .hidden{display:none}
-.product{display:flex;gap:15px;align-items:center;border-bottom:1px solid #444;padding:12px 0;flex-wrap:wrap}
-.product img{width:85px;height:75px;object-fit:cover;border-radius:7px}
+.product{
+ display:flex;gap:15px;align-items:center;
+ border-bottom:1px solid #444;padding:15px 0;flex-wrap:wrap
+}
+.product img{width:85px;height:75px;object-fit:cover;border-radius:7px;background:#333}
 .product-info{flex:1;min-width:150px}
-.small{font-size:13px;color:#aaa}
+.small{font-size:13px;color:#aaa;white-space:pre-wrap}
+.edit-area{background:#292929;padding:15px;border-radius:9px;margin-top:12px}
+.edit-area label{display:block;margin-top:8px;color:#ddd}
+#message,#loginMessage{white-space:pre-wrap}
 </style>
 </head>
+
 <body>
 <header>
 <h1>RESTOCRAFT</h1>
@@ -30,6 +47,7 @@ button:hover{background:#b71928}
 </header>
 
 <div class="container">
+
 <section id="login" class="card">
 <h2>Admin girişi</h2>
 <input id="email" type="email" placeholder="E-poçt">
@@ -39,27 +57,44 @@ button:hover{background:#b71928}
 </section>
 
 <section id="dashboard" class="hidden">
+
 <div class="card">
-<h2>Məhsul əlavə et</h2>
+<h2 id="formTitle">Yeni məhsul əlavə et</h2>
+
+<label>Məhsulun adı</label>
 <input id="name" placeholder="Məhsulun adı">
+
+<label>Açıqlama</label>
 <textarea id="description" placeholder="Məhsul haqqında məlumat"></textarea>
-<input id="price" type="number" min="0" step="0.01" placeholder="Qiymət (AZN)">
+
+<label>Qiymət (AZN)</label>
+<input id="price" type="number" min="0" step="0.01" placeholder="Qiymət">
+
+<label>Kateqoriya</label>
 <select id="category">
 <option value="Burgerlər">Burgerlər</option>
 <option value="Pizzalar">Pizzalar</option>
 <option value="Fast Food">Fast Food</option>
 <option value="İçkilər">İçkilər</option>
 </select>
-<label>Şəkil seç:</label>
+
+<label>Şəkil seç</label>
 <input id="image" type="file" accept="image/*">
-<button onclick="addProduct()">Məhsulu əlavə et</button>
+
+<p id="imageNote" class="small">Yeni məhsul üçün şəkil seçmək vacibdir. Redaktə zamanı şəkli dəyişmək istəmirsənsə, boş saxla.</p>
+
+<button id="saveButton" onclick="saveProduct()">Məhsulu əlavə et</button>
+<button id="cancelButton" class="secondary hidden" onclick="cancelEdit()">Ləğv et</button>
+
 <p id="message" class="small"></p>
 </div>
 
 <div class="card">
-<h2>Məhsullar</h2>
+<h2>Məhsulların idarə edilməsi</h2>
+<p class="small">Bütün məhsulları buradan redaktə edə və silə bilərsən.</p>
 <div id="products">Yüklənir...</div>
 </div>
+
 <button onclick="logoutAdmin()">Çıxış</button>
 </section>
 </div>
@@ -67,15 +102,49 @@ button:hover{background:#b71928}
 <script>
 const SUPABASE_URL = "https://hgttplfeuuiuybsrouzd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_CUNE3uN5a4NjqUPNASXaiQ_cJo_rWA_";
+
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let editingId = null;
+
+const defaultProducts = [
+["Classic Burger","Klassik burger və xüsusi sous.","5.90","Burgerlər","https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600"],
+["Cheese Burger","Pendirli dadlı burger.","6.90","Burgerlər","https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=600"],
+["Double Burger","İkiqat ətli burger.","8.90","Burgerlər","https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=600"],
+["Margherita","Pomidor sousu, pendir və reyhan.","9.90","Pizzalar","https://images.unsplash.com/photo-1579751626657-72bc17010498?w=600"],
+["Pepperoni","Pepperoni kolbasası və pendir.","12.90","Pizzalar","https://images.unsplash.com/photo-1628840042765-356cda07504e?w=600"],
+["Mix Pizza","Müxtəlif ərzaqlarla hazırlanmış pizza.","13.90","Pizzalar","https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600"],
+["French Fries","Xırtıldayan kartof qızartması.","3.50","Fast Food","https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600"],
+["Chicken Wings","Xüsusi souslu toyuq qanadları.","7.90","Fast Food","https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=600"],
+["Nuggets","Xırtıldayan toyuq naggets.","5.90","Fast Food","https://images.unsplash.com/photo-1562967914-608f82629710?w=600"],
+["Coca-Cola","Soyuq və qazlı içki.","2.00","İçkilər","https://images.unsplash.com/photo-1554866585-cd94860890b7?w=600"],
+["Limonad","Təravətləndirici limonad.","2.50","İçkilər","https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?w=600"],
+["Orange Juice","Təbii portağal şirəsi.","3.00","İçkilər","https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600"]
+];
 
 async function loginAdmin(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  const msg=document.getElementById("loginMessage");
+
+ if(!email || !password){
+   msg.textContent="E-poçt və şifrəni daxil et.";
+   return;
+ }
+
  msg.textContent="Yoxlanılır...";
+
  const {error}=await db.auth.signInWithPassword({email,password});
- if(error){msg.textContent="Giriş alınmadı: "+error.message;return;}
+
+ if(error){
+   msg.textContent="Giriş alınmadı: "+error.message;
+   return;
+ }
+
+ openDashboard();
+}
+
+function openDashboard(){
  document.getElementById("login").classList.add("hidden");
  document.getElementById("dashboard").classList.remove("hidden");
  loadProducts();
@@ -85,96 +154,230 @@ async function logoutAdmin(){
  await db.auth.signOut();
  document.getElementById("dashboard").classList.add("hidden");
  document.getElementById("login").classList.remove("hidden");
+ cancelEdit();
 }
 
-async function addProduct(){
- const msg=document.getElementById("message");
- const name=document.getElementById("name").value.trim();
- const description=document.getElementById("description").value.trim();
- const price=Number(document.getElementById("price").value);
- const category=document.getElementById("category").value;
- const file=document.getElementById("image").files[0];
+async function seedDefaultProducts(){
+ const {data:existing,error}=await db
+   .from("products")
+   .select("name,category");
 
- if(!name || !file || document.getElementById("price").value==="" || !Number.isFinite(price) || price<0){
-   msg.textContent="Ad, düzgün qiymət və şəkil mütləqdir.";
-   return;
+ if(error) throw error;
+
+ const missing=defaultProducts
+   .filter(p=>!existing.some(e=>e.name===p[0] && e.category===p[3]))
+   .map(p=>({
+     name:p[0],
+     description:p[1],
+     price:Number(p[2]),
+     category:p[3],
+     image_url:p[4]
+   }));
+
+ if(missing.length){
+   const {error:insertError}=await db.from("products").insert(missing);
+   if(insertError) throw insertError;
  }
-
- msg.textContent="Məhsul əlavə olunur...";
- const ext=file.name.split(".").pop();
- const fileName=crypto.randomUUID()+"."+ext;
-
- const {error:uploadError}=await db.storage.from("product-images").upload(fileName,file);
- if(uploadError){msg.textContent="Şəkil xətası: "+uploadError.message;return;}
-
- const {data:urlData}=db.storage.from("product-images").getPublicUrl(fileName);
-
- const {error}=await db.from("products").insert([{
-   name,description,price,category,image_url:urlData.publicUrl
- }]);
-
- if(error){msg.textContent="Məhsul xətası: "+error.message;return;}
-
- msg.textContent="Məhsul uğurla əlavə edildi!";
- document.getElementById("name").value="";
- document.getElementById("description").value="";
- document.getElementById("price").value="";
- document.getElementById("image").value="";
- loadProducts();
 }
 
 async function loadProducts(){
  const box=document.getElementById("products");
- box.textContent="Yüklənir...";
- const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
- if(error){box.textContent=error.message;return;}
- box.innerHTML="";
- if(!data.length){box.textContent="Hələ məhsul yoxdur.";return;}
+ box.textContent="Məhsullar yüklənir...";
 
- data.forEach(p=>{
- const item=document.createElement("div");
- item.className="product";
- const img=document.createElement("img");
- img.src=p.image_url||"";
- img.alt=p.name;
- const info=document.createElement("div");
- info.className="product-info";
- const title=document.createElement("strong");
- title.textContent=p.name;
- const detail=document.createElement("div");
- detail.className="small";
- detail.textContent=p.category+" · "+p.price+" AZN";
- info.append(title,detail);
+ try{
+   await seedDefaultProducts();
 
- const edit=document.createElement("button");
- edit.textContent="Qiyməti dəyiş";
- edit.onclick=()=>editPrice(p.id,p.price);
+   const {data,error}=await db
+     .from("products")
+     .select("*")
+     .order("created_at",{ascending:false});
 
- const del=document.createElement("button");
- del.textContent="Sil";
- del.onclick=()=>deleteProduct(p.id);
+   if(error) throw error;
 
- item.append(img,info,edit,del);
- box.appendChild(item);
- });
+   box.innerHTML="";
+
+   if(!data || data.length===0){
+     box.textContent="Hələ məhsul yoxdur.";
+     return;
+   }
+
+   data.forEach(p=>{
+     const item=document.createElement("div");
+     item.className="product";
+
+     const img=document.createElement("img");
+     img.src=p.image_url || "";
+     img.alt=p.name;
+
+     const info=document.createElement("div");
+     info.className="product-info";
+
+     const title=document.createElement("strong");
+     title.textContent=p.name;
+
+     const detail=document.createElement("div");
+     detail.className="small";
+     detail.textContent=p.category+" · "+Number(p.price).toFixed(2)+" AZN";
+
+     info.append(title,detail);
+
+     const edit=document.createElement("button");
+     edit.textContent="Redaktə et";
+     edit.onclick=()=>startEdit(p);
+
+     const del=document.createElement("button");
+     del.className="delete";
+     del.textContent="Sil";
+     del.onclick=()=>deleteProduct(p.id);
+
+     item.append(img,info,edit,del);
+     box.appendChild(item);
+   });
+
+ }catch(error){
+   box.textContent="Xəta: "+error.message;
+ }
 }
 
-async function editPrice(id,current){
- const value=prompt("Yeni qiyməti daxil et:",current);
- if(value===null)return;
- const price=Number(value);
- if(!Number.isFinite(price)||price<0){alert("Düzgün qiymət daxil et.");return;}
- const {error}=await db.from("products").update({price}).eq("id",id);
- if(error){alert(error.message);return;}
- loadProducts();
+function startEdit(p){
+ editingId=p.id;
+
+ document.getElementById("formTitle").textContent="Məhsulu redaktə et";
+ document.getElementById("name").value=p.name;
+ document.getElementById("description").value=p.description || "";
+ document.getElementById("price").value=p.price;
+ document.getElementById("category").value=p.category;
+ document.getElementById("image").value="";
+
+ document.getElementById("saveButton").textContent="Dəyişiklikləri yadda saxla";
+ document.getElementById("cancelButton").classList.remove("hidden");
+ document.getElementById("message").textContent="İndi məhsul məlumatlarını dəyişə bilərsən.";
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function cancelEdit(){
+ editingId=null;
+
+ document.getElementById("formTitle").textContent="Yeni məhsul əlavə et";
+ document.getElementById("name").value="";
+ document.getElementById("description").value="";
+ document.getElementById("price").value="";
+ document.getElementById("image").value="";
+ document.getElementById("category").value="Burgerlər";
+
+ document.getElementById("saveButton").textContent="Məhsulu əlavə et";
+ document.getElementById("cancelButton").classList.add("hidden");
+ document.getElementById("message").textContent="";
+}
+
+async function uploadImage(file){
+ const ext=(file.name.split(".").pop() || "jpg").toLowerCase();
+ const fileName=crypto.randomUUID()+"."+ext;
+
+ const {error}=await db.storage
+   .from("product-images")
+   .upload(fileName,file);
+
+ if(error) throw error;
+
+ const {data}=db.storage
+   .from("product-images")
+   .getPublicUrl(fileName);
+
+ return data.publicUrl;
+}
+
+async function saveProduct(){
+ const msg=document.getElementById("message");
+ const name=document.getElementById("name").value.trim();
+ const description=document.getElementById("description").value.trim();
+ const priceValue=document.getElementById("price").value;
+ const price=Number(priceValue);
+ const category=document.getElementById("category").value;
+ const file=document.getElementById("image").files[0];
+
+ if(!name || priceValue==="" || !Number.isFinite(price) || price<0){
+   msg.textContent="Məhsulun adını və düzgün qiymətini daxil et.";
+   return;
+ }
+
+ if(!editingId && !file){
+   msg.textContent="Yeni məhsul üçün şəkil seçmək vacibdir.";
+   return;
+ }
+
+ msg.textContent="Yadda saxlanılır...";
+ document.getElementById("saveButton").disabled=true;
+
+ try{
+   let imageUrl=null;
+
+   if(file){
+     imageUrl=await uploadImage(file);
+   }
+
+   const product={
+     name,
+     description,
+     price,
+     category
+   };
+
+   if(imageUrl) product.image_url=imageUrl;
+
+   let error;
+
+   if(editingId){
+     ({error}=await db
+       .from("products")
+       .update(product)
+       .eq("id",editingId));
+   }else{
+     ({error}=await db
+       .from("products")
+       .insert([product]));
+   }
+
+   if(error) throw error;
+
+   msg.textContent=editingId
+     ? "Məhsul uğurla yeniləndi!"
+     : "Məhsul uğurla əlavə edildi!";
+
+   cancelEdit();
+   await loadProducts();
+
+ }catch(error){
+   msg.textContent="Xəta: "+error.message;
+ }finally{
+   document.getElementById("saveButton").disabled=false;
+ }
 }
 
 async function deleteProduct(id){
- if(!confirm("Bu məhsulu silmək istəyirsən?"))return;
- const {error}=await db.from("products").delete().eq("id",id);
- if(error){alert(error.message);return;}
- loadProducts();
+ if(!confirm("Bu məhsulu silmək istəyirsən?")) return;
+
+ const {error}=await db
+   .from("products")
+   .delete()
+   .eq("id",id);
+
+ if(error){
+   alert("Silinmə xətası: "+error.message);
+   return;
+ }
+
+ if(editingId===id) cancelEdit();
+
+ await loadProducts();
 }
+
+db.auth.getSession().then(({data,error})=>{
+ if(!error && data.session){
+   openDashboard();
+ }
+});
 </script>
 </body>
 </html>
