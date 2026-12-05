@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RestoCraft | Admin Panel</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{background:#1a1a1a;padding:22px;text-align:center;border-bottom:2px solid #e32636}
+h1{color:#e32636;margin:0}
+.container{max-width:950px;margin:30px auto;padding:15px}
+.card{background:#1c1c1c;padding:22px;border-radius:12px;margin-bottom:20px}
+input,select,textarea{width:100%;padding:13px;margin:8px 0;background:#292929;color:white;border:1px solid #444;border-radius:7px}
+button{padding:12px 18px;background:#e32636;color:white;border:0;border-radius:7px;cursor:pointer;font-weight:bold;margin:5px 0}
+button:hover{background:#b71928}
+.hidden{display:none}
+.product{display:flex;gap:15px;align-items:center;border-bottom:1px solid #444;padding:12px 0;flex-wrap:wrap}
+.product img{width:85px;height:75px;object-fit:cover;border-radius:7px}
+.product-info{flex:1;min-width:150px}
+.small{font-size:13px;color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<h1>RESTOCRAFT</h1>
+<p>Admin Panel</p>
+</header>
+
+<div class="container">
+<section id="login" class="card">
+<h2>Admin girişi</h2>
+<input id="email" type="email" placeholder="E-poçt">
+<input id="password" type="password" placeholder="Şifrə">
+<button onclick="loginAdmin()">Daxil ol</button>
+<p id="loginMessage" class="small"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2>Məhsul əlavə et</h2>
+<input id="name" placeholder="Məhsulun adı">
+<textarea id="description" placeholder="Məhsul haqqında məlumat"></textarea>
+<input id="price" type="number" min="0" step="0.01" placeholder="Qiymət (AZN)">
+<select id="category">
+<option value="Burgerlər">Burgerlər</option>
+<option value="Pizzalar">Pizzalar</option>
+<option value="Fast Food">Fast Food</option>
+<option value="İçkilər">İçkilər</option>
+</select>
+<label>Şəkil seç:</label>
+<input id="image" type="file" accept="image/*">
+<button onclick="addProduct()">Məhsulu əlavə et</button>
+<p id="message" class="small"></p>
+</div>
+
+<div class="card">
+<h2>Məhsullar</h2>
+<div id="products">Yüklənir...</div>
+</div>
+<button onclick="logoutAdmin()">Çıxış</button>
+</section>
+</div>
+
+<script>
+const SUPABASE_URL = "https://hgttplfeuuiuybsrouzd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_CUNE3uN5a4NjqUPNASXaiQ_cJo_rWA_";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function loginAdmin(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("loginMessage");
+ msg.textContent="Yoxlanılır...";
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg.textContent="Giriş alınmadı: "+error.message;return;}
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ loadProducts();
+}
+
+async function logoutAdmin(){
+ await db.auth.signOut();
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+}
+
+async function addProduct(){
+ const msg=document.getElementById("message");
+ const name=document.getElementById("name").value.trim();
+ const description=document.getElementById("description").value.trim();
+ const price=Number(document.getElementById("price").value);
+ const category=document.getElementById("category").value;
+ const file=document.getElementById("image").files[0];
+
+ if(!name || !file || document.getElementById("price").value==="" || !Number.isFinite(price) || price<0){
+   msg.textContent="Ad, düzgün qiymət və şəkil mütləqdir.";
+   return;
+ }
+
+ msg.textContent="Məhsul əlavə olunur...";
+ const ext=file.name.split(".").pop();
+ const fileName=crypto.randomUUID()+"."+ext;
+
+ const {error:uploadError}=await db.storage.from("product-images").upload(fileName,file);
+ if(uploadError){msg.textContent="Şəkil xətası: "+uploadError.message;return;}
+
+ const {data:urlData}=db.storage.from("product-images").getPublicUrl(fileName);
+
+ const {error}=await db.from("products").insert([{
+   name,description,price,category,image_url:urlData.publicUrl
+ }]);
+
+ if(error){msg.textContent="Məhsul xətası: "+error.message;return;}
+
+ msg.textContent="Məhsul uğurla əlavə edildi!";
+ document.getElementById("name").value="";
+ document.getElementById("description").value="";
+ document.getElementById("price").value="";
+ document.getElementById("image").value="";
+ loadProducts();
+}
+
+async function loadProducts(){
+ const box=document.getElementById("products");
+ box.textContent="Yüklənir...";
+ const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+ if(error){box.textContent=error.message;return;}
+ box.innerHTML="";
+ if(!data.length){box.textContent="Hələ məhsul yoxdur.";return;}
+
+ data.forEach(p=>{
+ const item=document.createElement("div");
+ item.className="product";
+ const img=document.createElement("img");
+ img.src=p.image_url||"";
+ img.alt=p.name;
+ const info=document.createElement("div");
+ info.className="product-info";
+ const title=document.createElement("strong");
+ title.textContent=p.name;
+ const detail=document.createElement("div");
+ detail.className="small";
+ detail.textContent=p.category+" · "+p.price+" AZN";
+ info.append(title,detail);
+
+ const edit=document.createElement("button");
+ edit.textContent="Qiyməti dəyiş";
+ edit.onclick=()=>editPrice(p.id,p.price);
+
+ const del=document.createElement("button");
+ del.textContent="Sil";
+ del.onclick=()=>deleteProduct(p.id);
+
+ item.append(img,info,edit,del);
+ box.appendChild(item);
+ });
+}
+
+async function editPrice(id,current){
+ const value=prompt("Yeni qiyməti daxil et:",current);
+ if(value===null)return;
+ const price=Number(value);
+ if(!Number.isFinite(price)||price<0){alert("Düzgün qiymət daxil et.");return;}
+ const {error}=await db.from("products").update({price}).eq("id",id);
+ if(error){alert(error.message);return;}
+ loadProducts();
+}
+
+async function deleteProduct(id){
+ if(!confirm("Bu məhsulu silmək istəyirsən?"))return;
+ const {error}=await db.from("products").delete().eq("id",id);
+ if(error){alert(error.message);return;}
+ loadProducts();
+}
+</script>
+</body>
+</html>
