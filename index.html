@@ -8,120 +8,50 @@
 
 <style>
 *{box-sizing:border-box}
-
 body{
- margin:0;
- background:#101010;
- color:white;
- font-family:Arial,sans-serif;
+ margin:0;background:#101010;color:white;
+ font-family:Arial,sans-serif
 }
-
 header{
- background:#191919;
- text-align:center;
- padding:30px 15px;
- border-bottom:3px solid #e32636;
+ background:#191919;text-align:center;
+ padding:30px 15px;border-bottom:3px solid #e32636
 }
-
-header h1{
- color:#e32636;
- font-size:35px;
- margin:0;
-}
-
+header h1{color:#e32636;font-size:35px;margin:0}
 header p{color:#aaa}
-
 nav{
- display:flex;
- gap:10px;
- padding:15px;
- overflow-x:auto;
- background:#151515;
+ display:flex;gap:10px;padding:15px;
+ overflow-x:auto;background:#151515
 }
-
 nav button{
- border:1px solid #e32636;
- background:#252525;
- color:white;
- padding:12px 18px;
- border-radius:25px;
- white-space:nowrap;
- cursor:pointer;
+ border:1px solid #e32636;background:#252525;
+ color:white;padding:12px 18px;
+ border-radius:25px;white-space:nowrap;cursor:pointer
 }
-
 nav button.active{background:#e32636}
-
 h2{color:#e32636;padding:0 15px}
-
 .products{
- display:grid;
- grid-template-columns:repeat(2,1fr);
- gap:14px;
- padding:15px;
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:14px;padding:15px
 }
-
-.product{
- background:#202020;
- border-radius:12px;
- overflow:hidden;
-}
-
+.product{background:#202020;border-radius:12px;overflow:hidden}
 .product img{
- width:100%;
- height:145px;
- object-fit:cover;
- background:#333;
+ width:100%;height:145px;object-fit:cover;background:#333
 }
-
 .info{padding:12px}
-
-.info h3{
- margin:0 0 8px;
- font-size:16px;
-}
-
-.info p{
- font-size:12px;
- color:#aaa;
- min-height:28px;
-}
-
-.price{
- color:#ff4655;
- font-size:18px;
- font-weight:bold;
-}
-
+.info h3{margin:0 0 8px;font-size:16px}
+.info p{font-size:12px;color:#aaa;min-height:28px}
+.price{color:#ff4655;font-size:18px;font-weight:bold}
 footer{
- background:#191919;
- margin-top:30px;
- padding:30px 20px;
- text-align:center;
- border-top:3px solid #e32636;
- color:#ccc;
+ background:#191919;margin-top:30px;padding:30px 20px;
+ text-align:center;border-top:3px solid #e32636;color:#ccc
 }
-
 footer h2,footer h3{color:#e32636}
-
 .contact{
- max-width:500px;
- margin:20px auto;
- background:#242424;
- padding:18px;
- border-radius:12px;
- text-align:left;
+ max-width:500px;margin:20px auto;background:#242424;
+ padding:18px;border-radius:12px;text-align:left
 }
-
-.contact p{
- padding:8px 0;
- border-bottom:1px solid #444;
-}
-
-footer a{
- color:white;
- text-decoration:none;
-}
-
+.contact p{padding:8px 0;border-bottom:1px solid #444}
+footer a{color:white;text-decoration:none}
 @media(min-width:700px){
  .products{grid-template-columns:repeat(3,1fr)}
 }
@@ -143,7 +73,7 @@ footer a{
 </nav>
 
 <h2 id="heading">Burgerlər</h2>
-<div class="products" id="products"></div>
+<div class="products" id="products">Məhsullar yüklənir...</div>
 
 <footer>
 <h2>RESTOCRAFT</h2>
@@ -174,112 +104,77 @@ const db = window.supabase.createClient(
 const fallback =
 "https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=600";
 
-const data = {
-'Burgerlər':[
-['Classic Burger','5.90','https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600','Dadlı klassik burger'],
-['Cheese Burger','6.90','https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=600','Pendirli burger'],
-['Double Burger','8.90','https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=600','İkiqat ətli burger']
-],
-
-'Pizzalar':[
-['Margherita','9.90','https://images.unsplash.com/photo-1579751626657-72bc17010498?w=600','Pomidor və pendir'],
-['Pepperoni','12.90','https://images.unsplash.com/photo-1628840042765-356cda07504e?w=600','Pepperoni kolbasalı pizza'],
-['Mix Pizza','13.90','https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600','Qarışıq pizza']
-],
-
-'Fast Food':[
-['French Fries','3.50','https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600','Xırtıldayan kartof'],
-['Chicken Wings','7.90','https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=600','Toyuq qanadları'],
-['Nuggets','5.90','https://images.unsplash.com/photo-1562967914-608f82629710?w=600','Toyuq naggets']
-],
-
-'İçkilər':[
-['Coca-Cola','2.00','https://images.unsplash.com/photo-1554866585-cd94860890b7?w=600','Soyuq Coca-Cola'],
-['Limonad','2.50','https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?w=600','Təravətli limonad'],
-['Orange Juice','3.00','https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600','Portağal şirəsi']
-]
-};
-
-let activeCategory = 'Burgerlər';
+let allProducts = [];
+let activeCategory = "Burgerlər";
 
 function renderProducts(category){
- const list = data[category] || [];
+ const list = allProducts.filter(p=>p.category===category);
 
- document.getElementById('heading').textContent = category;
+ document.getElementById("heading").textContent=category;
 
- document.getElementById('products').innerHTML =
- list.map(p=>`
+ const box=document.getElementById("products");
+
+ if(!list.length){
+   box.innerHTML="<p>Bu kateqoriyada məhsul yoxdur.</p>";
+   return;
+ }
+
+ box.innerHTML=list.map(p=>`
   <div class="product">
-   <img src="${p[2] || fallback}" alt="${p[0]}"
-    onerror="this.onerror=null;this.src='${fallback}'">
+   <img src="${escapeHTML(p.image_url || fallback)}"
+        alt="${escapeHTML(p.name)}"
+        onerror="this.onerror=null;this.src='${fallback}'">
    <div class="info">
-    <h3>${p[0]}</h3>
-    <p>${p[3] || 'RestoCraft xüsusi təklifi'}</p>
-    <div class="price">${p[1]} AZN</div>
+    <h3>${escapeHTML(p.name)}</h3>
+    <p>${escapeHTML(p.description || "RestoCraft xüsusi təklifi")}</p>
+    <div class="price">${Number(p.price).toFixed(2)} AZN</div>
    </div>
   </div>
- `).join('');
+ `).join("");
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[char]));
 }
 
 function show(category,button){
- activeCategory = category;
+ activeCategory=category;
 
- document.querySelectorAll('nav button').forEach(b=>{
-  b.classList.remove('active');
+ document.querySelectorAll("nav button").forEach(b=>{
+  b.classList.remove("active");
  });
 
- if(button) button.classList.add('active');
+ if(button)button.classList.add("active");
 
  renderProducts(category);
 }
 
 async function loadSupabaseProducts(){
- const {data:products,error} = await db
-  .from('products')
-  .select('name,description,price,category,image_url,created_at')
-  .order('created_at',{ascending:false});
+ const box=document.getElementById("products");
+ box.textContent="Məhsullar yüklənir...";
+
+ const {data,error}=await db
+  .from("products")
+  .select("id,name,description,price,category,image_url,created_at")
+  .order("created_at",{ascending:true});
 
  if(error){
-  console.error('Supabase xətası:',error.message);
+  console.error("Supabase xətası:",error.message);
+  box.textContent="Məhsullar yüklənmədi. Səhifəni yenilə.";
   return;
  }
 
- if(!products) return;
-
- const categories = [
-  'Burgerlər',
-  'Pizzalar',
-  'Fast Food',
-  'İçkilər'
- ];
-
- categories.forEach(category=>{
-  const adminProducts = products
-   .filter(p=>p.category === category)
-   .map(p=>[
-    p.name,
-    Number(p.price).toFixed(2),
-    p.image_url || fallback,
-    p.description || 'RestoCraft xüsusi təklifi'
-   ]);
-
-  // Köhnə məhsulları saxla, admin məhsullarını əlavə et.
-  const existingNames = new Set(
-   data[category].map(p=>p[0].toLowerCase())
-  );
-
-  adminProducts.forEach(product=>{
-   if(!existingNames.has(product[0].toLowerCase())){
-    data[category].push(product);
-    existingNames.add(product[0].toLowerCase());
-   }
-  });
- });
-
+ allProducts=data || [];
  renderProducts(activeCategory);
 }
 
-show('Burgerlər',document.querySelector('nav button'));
+show("Burgerlər",document.querySelector("nav button"));
 loadSupabaseProducts();
 </script>
 
